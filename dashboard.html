@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Demo — Trade Portal</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --sidebar:#0d1b52;--sidebar-hover:rgba(255,255,255,.06);--sidebar-active:rgba(25,197,213,.15);--sidebar-border:#19c5d5;
+  --accent:#19c5d5;--accent-d:#12a0b0;--accent-l:#eafbfc;
+  --bg:#f0f4f8;--surface:#fff;--border:#e4e9f0;--border-2:#d0d9e4;
+  --text:#1a2332;--muted:#6b7a8d;--muted-2:#a0adb8;
+  --success:#10b981;--success-bg:#ecfdf5;--success-b:#a7f3d0;
+  --warn:#f59e0b;--warn-bg:#fffbeb;--warn-b:#fde68a;
+  --danger:#ef4444;--danger-bg:#fef2f2;--danger-b:#fecaca;
+  --info:#3b82f6;--info-bg:#eff6ff;--info-b:#bfdbfe;
+  --gold:#f59e0b;--radius:10px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);--shadow-md:0 4px 16px rgba(0,0,0,.1);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;font-size:14px;border:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+.app{display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:260px;min-height:100vh;background:var(--sidebar);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;transition:transform .25s ease}
+.sidebar-logo{padding:20px 20px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo-inner{display:flex;align-items:center;gap:10px}
+.logo-mark{width:36px;height:36px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0}
+.logo-name{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+.logo-sub{color:rgba(255,255,255,.4);font-size:11px}
+.back-to-store{display:flex;align-items:center;gap:5px;padding:8px 20px 0;font-size:11px;color:rgba(255,255,255,.35);transition:color .15s;cursor:pointer}
+.back-to-store:hover{color:rgba(255,255,255,.7)}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-group-label{padding:14px 20px 6px;font-size:10px;font-weight:700;letter-spacing:.8px;color:rgba(255,255,255,.3);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,.65);transition:all .15s;cursor:pointer;border-left:2px solid transparent;font-size:13.5px;font-weight:500}
+.nav-item:hover{background:var(--sidebar-hover);color:rgba(255,255,255,.9)}
+.nav-item.active{background:var(--sidebar-active);border-left-color:var(--sidebar-border);color:#fff}
+.nav-item i{width:18px;height:18px;flex-shrink:0;opacity:.8}
+.nav-item.active i{opacity:1}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.07)}
+.sidebar-user{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.user-name{color:#fff;font-size:13px;font-weight:600}
+.user-company{color:rgba(255,255,255,.4);font-size:11px}
+/* MAIN */
+.main-wrapper{flex:1;margin-left:260px;display:flex;flex-direction:column;min-height:100vh}
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.mobile-toggle{display:none;background:none;border:none;padding:4px;color:var(--muted)}
+.page-title{font-size:16px;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.topbar-btn{position:relative;width:38px;height:38px;border-radius:8px;background:none;border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.topbar-btn:hover{background:var(--bg);color:var(--text)}
+.topbar-badge{position:absolute;top:-4px;right:-4px;background:var(--accent);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.topbar-account{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--accent-l);border:1px solid rgba(25,197,213,.2)}
+.account-tier{font-size:11px;font-weight:700;color:var(--accent-d)}
+.account-num{font-size:11px;color:var(--muted)}
+/* CONTENT */
+.content{flex:1;padding:28px 32px 48px}
+.section{display:none;animation:fadeIn .2s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* SECTION HEADER */
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap}
+.section-head h2{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.section-head p{font-size:13px;color:var(--muted);margin-top:2px}
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-body{padding:20px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:14px;font-weight:700}
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+/* STAT CARDS */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-icon.teal{background:var(--accent-l);color:var(--accent)}
+.stat-icon.gold{background:#fffbeb;color:var(--gold)}
+.stat-icon.blue{background:var(--info-bg);color:var(--info)}
+.stat-icon.green{background:var(--success-bg);color:var(--success)}
+.stat-value{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.stat-delta{font-size:11px;font-weight:600;margin-top:6px}
+.stat-delta.up{color:var(--success)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge-success{background:var(--success-bg);color:var(--success);border:1px solid var(--success-b)}
+.badge-warn{background:var(--warn-bg);color:#92400e;border:1px solid var(--warn-b)}
+.badge-danger{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-b)}
+.badge-info{background:var(--info-bg);color:var(--info);border:1px solid var(--info-b)}
+.badge-muted{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.badge-gold{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.badge-accent{background:var(--accent-l);color:var(--accent-d);border:1px solid rgba(25,197,213,.25)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px;transition:all .15s;white-space:nowrap;border:1px solid transparent}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn-secondary:hover{background:var(--bg);border-color:var(--border-2)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-b)}
+.btn-danger:hover{background:#fee2e2}
+.btn-ghost{background:transparent;color:var(--muted);border-color:transparent;padding:6px 10px}
+.btn-ghost:hover{background:var(--bg);color:var(--text)}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px}
+/* TABLES */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+th{background:var(--bg);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+.tr-danger td{background:var(--danger-bg)!important}
+.tr-danger:hover td{background:#fee2e2!important}
+/* FORMS */
+.form-group{margin-bottom:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.form-input,.form-select,.form-textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface);transition:border-color .15s,box-shadow .15s;-webkit-appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(25,197,213,.12)}
+.form-textarea{resize:vertical;min-height:90px}
+/* PROGRESS BAR */
+.progress-bar{height:10px;background:var(--bg);border-radius:10px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;border-radius:10px;background:var(--accent)}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,25,40,.5);backdrop-filter:blur(3px);z-index:400;display:none;align-items:center;justify-content:center;padding:24px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:14px;width:100%;max-width:680px;max-height:85vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);animation:fadeIn .2s ease}
+.modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-header h3{font-size:17px;font-weight:800}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.modal-close:hover{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-b)}
+.modal-body{padding:20px 24px 24px}
+/* TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:600;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--sidebar);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-md);animation:slideUp .25s ease;pointer-events:all;max-width:320px;position:relative;overflow:hidden}
+.toast::before{content:'';width:3px;height:100%;position:absolute;left:0;top:0;border-radius:10px 0 0 10px}
+.toast.t-success::before{background:var(--success)}
+.toast.t-warn::before{background:var(--warn)}
+.toast.t-danger::before{background:var(--danger)}
+.toast.t-info::before{background:var(--info)}
+.toast.fade-out{opacity:0;transition:opacity .3s}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info h4{font-size:13px;font-weight:600}
+.toggle-info p{font-size:12px;color:var(--muted)}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--border-2);border-radius:22px;cursor:pointer;transition:.2s}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+/* PRODUCT CARD */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow .2s,transform .2s;box-shadow:var(--shadow)}
+.product-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.product-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.product-info{padding:14px}
+.product-name{font-weight:700;font-size:14px;margin-bottom:2px}
+.product-sku{font-size:11px;color:var(--muted-2);margin-bottom:10px;display:flex;gap:6px;align-items:center}
+.product-prices{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.price-trade{font-size:18px;font-weight:800;color:var(--accent)}
+.price-rrp{font-size:12px;color:var(--muted);text-decoration:line-through}
+.product-footer{display:flex;align-items:center;gap:8px;margin-top:10px}
+.qty-ctrl{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:7px;overflow:hidden}
+.qty-btn{width:28px;height:28px;background:var(--bg);border:none;font-size:15px;color:var(--muted);cursor:pointer;transition:background .15s;display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{background:var(--border)}
+.qty-val{width:36px;text-align:center;font-size:13px;font-weight:700;border:none;border-left:1.5px solid var(--border);border-right:1.5px solid var(--border);height:28px;background:#fff}
+/* BASKET PANEL */
+.basket-panel{position:fixed;top:0;right:-420px;width:400px;height:100vh;background:var(--surface);z-index:300;box-shadow:-8px 0 40px rgba(0,0,0,.12);transition:right .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;border-left:1px solid var(--border)}
+.basket-panel.open{right:0}
+.basket-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--sidebar);color:#fff}
+.basket-head h3{font-size:15px;font-weight:700}
+.basket-items{flex:1;overflow-y:auto;padding:12px 0}
+.basket-item{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border)}
+.basket-item-info{flex:1}
+.basket-item-name{font-weight:600;font-size:13px}
+.basket-item-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.basket-item-price{font-weight:700;color:var(--accent);white-space:nowrap}
+.basket-empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.basket-foot{padding:20px 24px;border-top:1px solid var(--border)}
+.basket-total{display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:14px}
+/* ADDRESS CARD */
+.address-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.address-label{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.address-main{font-weight:600;font-size:14px;margin-bottom:2px}
+.address-sub{font-size:13px;color:var(--muted);line-height:1.6}
+/* CREDIT */
+.credit-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.credit-label{font-size:12px;color:var(--muted);font-weight:600}
+.credit-value{font-size:12px;font-weight:700}
+/* DOC CARD */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.doc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}
+.doc-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.doc-icon{width:52px;height:52px;border-radius:12px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.doc-name{font-weight:700;font-size:13.5px;margin-bottom:4px}
+.doc-meta{font-size:11px;color:var(--muted);margin-bottom:12px}
+/* MANAGER CARD */
+.manager-card{background:linear-gradient(135deg,var(--sidebar) 0%,#2a3d54 100%);border-radius:var(--radius);padding:24px;color:#fff;display:flex;align-items:center;gap:20px}
+.manager-avatar{width:64px;height:64px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;flex-shrink:0;border:3px solid rgba(255,255,255,.2)}
+.manager-name{font-size:18px;font-weight:800}
+.manager-role{font-size:13px;opacity:.65;margin-bottom:12px}
+.manager-contact a{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.8);font-size:13px;margin-bottom:4px}
+.manager-contact a:hover{color:#fff}
+/* CHART */
+.chart-wrap{overflow:hidden}
+.chart-svg{width:100%;height:220px}
+.bar-chart-h .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar-chart-h .bar-label{width:200px;font-size:12px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.bar-chart-h .bar-track{flex:1;height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar-chart-h .bar-fill{height:100%;border-radius:6px;background:var(--accent)}
+.bar-chart-h .bar-val{width:70px;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0}
+/* ALERTS */
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+.alert-accent{background:var(--accent-l);border:1px solid rgba(25,197,213,.2);color:var(--accent-d)}
+.alert-warn{background:var(--warn-bg);border:1px solid var(--warn-b);color:#92400e}
+.alert i{flex-shrink:0;margin-top:1px}
+/* SUMMARY BAR */
+.summary-bar{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin-bottom:20px;overflow:hidden}
+.summary-cell{padding:16px 20px;text-align:center}
+.summary-cell+.summary-cell{border-left:1px solid var(--border)}
+.summary-cell-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.summary-cell-value{font-size:20px;font-weight:800;letter-spacing:-.5px}
+/* PROMO CARD */
+.promo-card{background:linear-gradient(135deg,#1e2d40,#2a3d54);border-radius:var(--radius);padding:18px 20px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.promo-title{font-weight:700;font-size:14px;margin-bottom:3px}
+.promo-desc{font-size:12px;opacity:.7}
+.promo-exp{font-size:11px;opacity:.55;margin-top:4px}
+.promo-pct{font-size:28px;font-weight:900;color:var(--accent)}
+/* ACCORDION */
+.accordion-item{border-bottom:1px solid var(--border)}
+.accordion-item:last-child{border-bottom:none}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 0;cursor:pointer;font-weight:600;font-size:13.5px;list-style:none}
+.accordion-header::-webkit-details-marker{display:none}
+.accordion-body{font-size:13px;color:var(--muted);line-height:1.7;padding-bottom:14px}
+/* TICKET */
+.ticket-subj{font-weight:600}
+.ticket-cat{font-size:11px;color:var(--muted)}
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .main-wrapper{margin-left:0}
+  .mobile-toggle{display:flex}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .content{padding:20px 16px 40px}
+  .topbar{padding:0 16px}
+}
+@media(max-width:600px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .product-grid{grid-template-columns:1fr}
+  .manager-card{flex-direction:column;text-align:center}
+  .summary-bar{grid-template-columns:1fr}
+  .summary-cell+.summary-cell{border-left:none;border-top:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-inner" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <img src="logo.png" alt="Focus Demo" style="height:34px;width:auto;display:block;filter:brightness(0) invert(1)">
+      <div class="logo-sub" style="padding:0">Trade Portal</div>
+    </div>
+    <a href="index.html" class="back-to-store">
+      <i data-lucide="arrow-left" style="width:12px;height:12px"></i> Back to Store
+    </a>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Account</div>
+    <div class="nav-item active" onclick="nav('overview',this)"><i data-lucide="layout-dashboard"></i> Overview</div>
+    <div class="nav-item" onclick="nav('place-order',this)"><i data-lucide="shopping-cart"></i> Place Order</div>
+    <div class="nav-item" onclick="nav('orders',this)"><i data-lucide="package"></i> Order Management</div>
+    <div class="nav-group-label">Finance</div>
+    <div class="nav-item" onclick="nav('invoices',this)"><i data-lucide="file-text"></i> Invoices &amp; Payments <span class="nav-badge">2</span></div>
+    <div class="nav-item" onclick="nav('pricing',this)"><i data-lucide="tag"></i> Pricing &amp; Terms</div>
+    <div class="nav-group-label">Operations</div>
+    <div class="nav-item" onclick="nav('delivery',this)"><i data-lucide="truck"></i> Delivery &amp; Logistics</div>
+    <div class="nav-item" onclick="nav('returns',this)"><i data-lucide="rotate-ccw"></i> Returns &amp; Claims</div>
+    <div class="nav-item" onclick="nav('documents',this)"><i data-lucide="folder-open"></i> Documents</div>
+    <div class="nav-group-label">More</div>
+    <div class="nav-item" onclick="nav('analytics',this)"><i data-lucide="bar-chart-2"></i> Analytics</div>
+    <div class="nav-item" onclick="nav('settings',this)"><i data-lucide="settings"></i> Account Settings</div>
+    <div class="nav-item" onclick="nav('support',this)"><i data-lucide="headphones"></i> Support</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="avatar">FD</div>
+      <div>
+        <div class="user-name">Focus Demo</div>
+        <div class="user-company">Gold Account · WHL-00482</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-toggle topbar-btn" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+      <span class="page-title" id="pageTitle">Account Overview</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-account"><span class="account-tier">GOLD</span><span class="account-num">WHL-00482</span></div>
+      <button class="topbar-btn" onclick="nav('place-order',null)" title="Place Order"><i data-lucide="shopping-bag"></i></button>
+      <button class="topbar-btn" onclick="toggleBasket()" title="Basket">
+        <i data-lucide="shopping-cart"></i>
+        <span class="topbar-badge" id="basketCount" style="display:none">0</span>
+      </button>
+      <button class="topbar-btn" title="Notifications"><i data-lucide="bell"></i></button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- 1. OVERVIEW -->
+    <div class="section active" id="overview">
+      <div class="section-head">
+        <div>
+          <h2>Account Overview</h2>
+          <p>Welcome back, Focus Demo — here's your account at a glance.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge badge-gold"><i data-lucide="star" style="width:11px;height:11px"></i> Gold Tier</span>
+          <span class="badge badge-success">Active</span>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-icon teal"><i data-lucide="package-2"></i></div><div class="stat-value">142</div><div class="stat-label">Total Orders</div><div class="stat-delta up">↑ 12 this month</div></div>
+        <div class="stat-card"><div class="stat-icon gold"><i data-lucide="pound-sterling"></i></div><div class="stat-value">£4,280</div><div class="stat-label">Total Spend MTD</div><div class="stat-delta up">↑ 8.4% vs last month</div></div>
+        <div class="stat-card"><div class="stat-icon blue"><i data-lucide="trending-up"></i></div><div class="stat-value">£38,450</div><div class="stat-label">Total Spend YTD</div><div class="stat-delta up">↑ 14.2% vs last year</div></div>
+        <div class="stat-card"><div class="stat-icon green"><i data-lucide="receipt"></i></div><div class="stat-value">£271</div><div class="stat-label">Avg Order Value</div><div class="stat-delta up">↑ £18 vs last period</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><h3>Account Details</h3><span class="badge badge-success">Active</span></div>
+          <div class="card-body">
+            <table style="width:100%;border-collapse:collapse">
+              <tr><td style="padding:7px 0;color:var(--muted);font-size:12px;width:140px;font-weight:600;text-transform:uppercase;letter-spacing:.3px">Account Name</td><td style="padding:7px 0;font-weight:600">Focus Demo Ltd</td></tr>
+              <tr><td style="padding:7px 0;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;border-top:1px solid var(--border)">Account Number</td><td style="padding:7px 0;font-weight:600;border-top:1px solid var(--border)">WHL-00482</td></tr>
+              <tr><td style="padding:7px 0;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;border-top:1px solid var(--border)">Account Manager</td><td style="padding:7px 0;font-weight:600;border-top:1px solid var(--border)">Sarah Mitchell</td></tr>
+              <tr><td style="padding:7px 0;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;border-top:1px solid var(--border)">Account Tier</td><td style="padding:7px 0;border-top:1px solid var(--border)"><span class="badge badge-gold"><i data-lucide="star" style="width:10px;height:10px"></i> Gold</span></td></tr>
+              <tr><td style="padding:7px 0;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;border-top:1px solid var(--border)">Payment Terms</td><td style="padding:7px 0;font-weight:600;border-top:1px solid var(--border)">Net 30</td></tr>
+              <tr><td style="padding:7px 0;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;border-top:1px solid var(--border)">Next Payment Due</td><td style="padding:7px 0;font-weight:600;border-top:1px solid var(--border);color:var(--warn)">30 Jun 2026</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Credit &amp; Balance</h3></div>
+          <div class="card-body">
+            <div class="credit-row"><span class="credit-label">Credit Limit</span><span class="credit-value">£15,000.00</span></div>
+            <div class="credit-row"><span class="credit-label">Credit Used</span><span class="credit-value" style="color:var(--warn)">£6,250.00</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:41.7%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">41.7% of limit used</div>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+              <div class="credit-row"><span class="credit-label">Available Credit</span><span class="credit-value" style="color:var(--success)">£8,750.00</span></div>
+              <div class="credit-row"><span class="credit-label">Outstanding Balance</span><span class="credit-value">£6,250.00</span></div>
+              <div class="credit-row"><span class="credit-label">Overdue Amount</span><span class="credit-value" style="color:var(--danger)">£219.60</span></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" onclick="nav('invoices',null)"><i data-lucide="credit-card"></i> Pay Now</button>
+              <button class="btn btn-secondary btn-sm" onclick="nav('invoices',null)">View Invoices</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Quick Actions</h3></div>
+        <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="nav('place-order',null)"><i data-lucide="plus-circle"></i> Place New Order</button>
+          <button class="btn btn-secondary" onclick="nav('orders',null)"><i data-lucide="package"></i> View Recent Orders</button>
+          <button class="btn btn-secondary" onclick="nav('invoices',null)"><i data-lucide="file-text"></i> View Invoices</button>
+          <button class="btn btn-secondary" onclick="nav('documents',null)"><i data-lucide="download"></i> Download Catalogue</button>
+          <button class="btn btn-secondary" onclick="nav('support',null)"><i data-lucide="headphones"></i> Contact Manager</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PLACE ORDER -->
+    <div class="section" id="place-order">
+      <div class="section-head">
+        <div><h2>Place Order</h2><p>Browse our office equipment catalogue and add items to your order.</p></div>
+        <button class="btn btn-primary" onclick="toggleBasket()"><i data-lucide="shopping-cart"></i> View Basket (<span id="basketCountBtn">0</span>)</button>
+      </div>
+      <div class="alert alert-accent" style="margin-bottom:20px">
+        <i data-lucide="info"></i>
+        <div><strong>Bulk discount active:</strong> Order 10+ units of any product to unlock an additional 5% off your trade price.</div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- 3. ORDERS -->
+    <div class="section" id="orders">
+      <div class="section-head">
+        <div><h2>Order Management</h2><p>Your complete order history.</p></div>
+        <button class="btn btn-primary" onclick="nav('place-order',null)"><i data-lucide="plus"></i> New Order</button>
+      </div>
+      <div class="table-wrap">
+        <table id="ordersTable">
+          <thead><tr><th>Order No.</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Tracking</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. INVOICES -->
+    <div class="section" id="invoices">
+      <div class="section-head"><div><h2>Invoices &amp; Payments</h2><p>Manage your invoices and outstanding balances.</p></div></div>
+      <div class="summary-bar">
+        <div class="summary-cell"><div class="summary-cell-label">Total Outstanding</div><div class="summary-cell-value">£1,172.50</div></div>
+        <div class="summary-cell"><div class="summary-cell-label" style="color:var(--danger)">Overdue</div><div class="summary-cell-value" style="color:var(--danger)">£219.60</div></div>
+        <div class="summary-cell"><div class="summary-cell-label">Next Due</div><div class="summary-cell-value" style="color:var(--warn)">£384.00 — 14 Jun</div></div>
+      </div>
+      <div class="table-wrap">
+        <table id="invoicesTable">
+          <thead><tr><th>Invoice No.</th><th>Date</th><th>Due Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. PRICING -->
+    <div class="section" id="pricing">
+      <div class="section-head"><div><h2>Pricing &amp; Terms</h2><p>Your exclusive trade pricing and account terms.</p></div></div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><h3>Payment Terms</h3></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:16px">
+              <div style="width:64px;height:64px;background:var(--accent-l);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:var(--accent);flex-shrink:0">30</div>
+              <div><div style="font-size:16px;font-weight:700">Net 30 Days</div><div style="font-size:13px;color:var(--muted);margin-top:3px">Payment due 30 days from invoice date. Early payment discount available on request.</div></div>
+            </div>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+              <div style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px">Accepted Methods</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="badge badge-muted">BACS Transfer</span><span class="badge badge-muted">CHAPS</span><span class="badge badge-muted">Credit Card</span><span class="badge badge-muted">Direct Debit</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Minimum Order Value</h3></div>
+          <div class="card-body">
+            <div style="font-size:32px;font-weight:900;color:var(--accent);margin-bottom:6px">£150</div>
+            <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Minimum order value applies per delivery. Orders below this threshold incur a £12 admin fee.</div>
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px">Free Delivery Over</div>
+            <div style="font-size:24px;font-weight:800;color:var(--success)">£300</div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h3>Your Price List</h3><span class="badge badge-accent">Gold Tier Pricing</span></div>
+        <div class="table-wrap" style="border:none;border-radius:0">
+          <table><thead><tr><th>Product</th><th>SKU</th><th>RRP</th><th>Your Net Price</th><th>Discount</th></tr></thead><tbody id="priceTable"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Active Promotions</h3><span class="badge badge-success">3 Active</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="promo-card"><div><div class="promo-title">Summer Stationery Bundle</div><div class="promo-desc">Order any 3 stationery SKUs together and receive a free branded display stand worth £45</div><div class="promo-exp">Expires: 30 Jun 2026</div></div><div class="promo-pct">FREE</div></div>
+          <div class="promo-card"><div><div class="promo-title">Bulk Paper Deal</div><div class="promo-desc">Order 50+ reams of A4 Copy Paper and save an extra 8% on your trade price</div><div class="promo-exp">Expires: 15 Jul 2026</div></div><div class="promo-pct">8%</div></div>
+          <div class="promo-card"><div><div class="promo-title">New — Ergonomic Range Launch</div><div class="promo-desc">Introductory pricing on our new ergonomic desk accessories range — 20% below standard trade</div><div class="promo-exp">Expires: 31 Jul 2026</div></div><div class="promo-pct">20%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. DELIVERY -->
+    <div class="section" id="delivery">
+      <div class="section-head"><div><h2>Delivery &amp; Logistics</h2><p>Manage your delivery addresses and preferences.</p></div></div>
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="address-card">
+          <div class="address-label">Primary — Head Office</div>
+          <div class="address-main">Focus Demo Ltd</div>
+          <div class="address-sub">Unit 14, Trade Park Estate<br>Bridgwater Road, Bristol<br>BS13 8AE</div>
+          <div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-secondary btn-sm" onclick="showToast('Address edit form opened','info')"><i data-lucide="pencil"></i> Edit</button><span class="badge badge-success" style="align-self:center">Default</span></div>
+        </div>
+        <div class="address-card">
+          <div class="address-label">Secondary — City Branch</div>
+          <div class="address-main">Focus Demo — City Branch</div>
+          <div class="address-sub">22 Commercial Street<br>Bath<br>BA1 2NF</div>
+          <div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-secondary btn-sm" onclick="showToast('Address edit form opened','info')"><i data-lucide="pencil"></i> Edit</button><button class="btn btn-ghost btn-sm" onclick="showToast('Address removed','warn')"><i data-lucide="trash-2"></i></button></div>
+        </div>
+        <div class="address-card" style="border:1.5px dashed var(--border);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:140px;cursor:pointer" onclick="toggleNewAddress()">
+          <i data-lucide="plus-circle" style="color:var(--muted);margin-bottom:8px;width:28px;height:28px"></i>
+          <div style="font-weight:600;font-size:13px;color:var(--muted)">Add New Address</div>
+        </div>
+      </div>
+      <div class="card" id="newAddressForm" style="display:none;margin-bottom:20px">
+        <div class="card-header"><h3>Add New Address</h3><button class="btn btn-ghost btn-sm" onclick="toggleNewAddress()">Cancel</button></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group"><label>Address Label</label><input class="form-input" placeholder="e.g. Warehouse, Office"></div>
+            <div class="form-group"><label>Company Name</label><input class="form-input" placeholder="Company name"></div>
+          </div>
+          <div class="form-group"><label>Address Line 1</label><input class="form-input" placeholder="Street address"></div>
+          <div class="form-row">
+            <div class="form-group"><label>City</label><input class="form-input" placeholder="City"></div>
+            <div class="form-group"><label>Postcode</label><input class="form-input" placeholder="Postcode"></div>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('New address saved','success')"><i data-lucide="check"></i> Save Address</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Preferred Delivery Window</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label>Preferred Day</label><select class="form-select"><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
+            <div class="form-group"><label>Time Window</label><select class="form-select"><option>08:00 – 12:00</option><option selected>09:00 – 13:00</option><option>12:00 – 17:00</option><option>Any time</option></select></div>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Delivery preferences saved','success')"><i data-lucide="check"></i> Save Preferences</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Next Scheduled Delivery</h3></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:16px">
+              <div style="width:60px;height:60px;background:var(--accent-l);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
+                <div style="font-size:22px;font-weight:900;color:var(--accent);line-height:1">17</div>
+                <div style="font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase">Jun</div>
+              </div>
+              <div>
+                <div style="font-size:15px;font-weight:700">Tuesday, 17 June 2026</div>
+                <div style="font-size:13px;color:var(--muted);margin-top:2px">09:00 – 13:00 window</div>
+                <div style="font-size:13px;color:var(--muted)">Unit 14, Trade Park Estate, Bristol</div>
+                <div style="margin-top:8px"><span class="badge badge-info">5 days away</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. RETURNS -->
+    <div class="section" id="returns">
+      <div class="section-head"><div><h2>Returns &amp; Claims</h2><p>Raise a return or damaged goods claim.</p></div></div>
+      <div class="grid-2" style="margin-bottom:20px;align-items:start">
+        <div class="card">
+          <div class="card-header"><h3>Raise a Return</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label>Select Order</label>
+              <select class="form-select"><option value="">— Select order —</option><option>ORD-8847</option><option>ORD-8835</option><option>ORD-8812</option><option>ORD-8821</option><option>ORD-8791</option></select>
+            </div>
+            <div class="form-group"><label>Product</label>
+              <select class="form-select"><option>— Select product —</option><option>Premium A4 Copy Paper</option><option>USB-C Hub 7-in-1</option><option>Lever Arch Files (Pack of 10)</option></select>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Quantity</label><input class="form-input" type="number" min="1" value="1"></div>
+              <div class="form-group"><label>Reason</label><select class="form-select"><option>Damaged in transit</option><option>Wrong item received</option><option>Quality issue</option><option>Excess stock</option><option>Other</option></select></div>
+            </div>
+            <div class="form-group"><label>Additional Notes</label><textarea class="form-textarea" placeholder="Describe the issue..."></textarea></div>
+            <button class="btn btn-primary" onclick="showToast('Return request submitted — Ref: RET-0291','success')"><i data-lucide="send"></i> Submit Return</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Damaged Goods Claim</h3></div>
+          <div class="card-body">
+            <div class="alert alert-warn" style="margin-bottom:14px"><i data-lucide="alert-triangle"></i><div>Photo evidence required for all damaged goods claims. Claims must be raised within 48 hours of delivery.</div></div>
+            <div class="form-group"><label>Select Order</label><select class="form-select"><option>— Select order —</option><option>ORD-8847</option><option>ORD-8835</option></select></div>
+            <div class="form-group"><label>Damage Description</label><textarea class="form-textarea" placeholder="Describe the damage..."></textarea></div>
+            <div class="form-group">
+              <label>Upload Photos</label>
+              <div style="border:2px dashed var(--border);border-radius:8px;padding:20px;text-align:center;cursor:pointer;background:var(--bg)" onclick="showToast('File upload dialog opened','info')">
+                <i data-lucide="upload-cloud" style="width:28px;height:28px;color:var(--muted-2);margin-bottom:6px"></i>
+                <div style="font-size:13px;color:var(--muted)">Click to upload or drag &amp; drop</div>
+                <div style="font-size:11px;color:var(--muted-2);margin-top:2px">JPG, PNG up to 10MB each</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Damage claim submitted — Ref: CLM-0088','success')"><i data-lucide="send"></i> Submit Claim</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Returns History</h3></div>
+        <div class="table-wrap" style="border:none;border-radius:0">
+          <table>
+            <thead><tr><th>Return ID</th><th>Original Order</th><th>Date</th><th>Product</th><th>Qty</th><th>Status</th><th>Amount Credited</th></tr></thead>
+            <tbody>
+              <tr><td><strong>RET-0288</strong></td><td>ORD-8791</td><td>28 May 2026</td><td>Premium A4 Copy Paper</td><td>10</td><td><span class="badge badge-success">Approved</span></td><td style="color:var(--success);font-weight:700">£79.90</td></tr>
+              <tr><td><strong>RET-0271</strong></td><td>ORD-8699</td><td>22 Apr 2026</td><td>Lever Arch Files (Pack of 10)</td><td>2</td><td><span class="badge badge-success">Approved</span></td><td style="color:var(--success);font-weight:700">£43.98</td></tr>
+              <tr><td><strong>RET-0260</strong></td><td>ORD-8650</td><td>10 Apr 2026</td><td>USB-C Hub 7-in-1</td><td>1</td><td><span class="badge badge-danger">Rejected</span></td><td style="color:var(--muted)">—</td></tr>
+              <tr><td><strong>RET-0244</strong></td><td>ORD-8589</td><td>01 Mar 2026</td><td>Ergonomic Desk Mat (90×45cm)</td><td>2</td><td><span class="badge badge-warn">Pending</span></td><td style="color:var(--muted)">Pending</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. DOCUMENTS -->
+    <div class="section" id="documents">
+      <div class="section-head"><div><h2>Documents &amp; Downloads</h2><p>Access your account documents and resources.</p></div></div>
+      <div class="doc-grid" id="docGrid"></div>
+    </div>
+
+    <!-- 9. SETTINGS -->
+    <div class="section" id="settings">
+      <div class="section-head"><div><h2>Account Settings</h2><p>Manage your contact details, team, and preferences.</p></div></div>
+      <div class="grid-2" style="align-items:start;margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><h3>Contact Details</h3></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label>First Name</label><input class="form-input" value="James"></div>
+              <div class="form-group"><label>Last Name</label><input class="form-input" value="Harper"></div>
+            </div>
+            <div class="form-group"><label>Email Address</label><input class="form-input" type="email" value="james.harper@focusdemo.co.uk"></div>
+            <div class="form-group"><label>Phone Number</label><input class="form-input" value="+44 7700 900 142"></div>
+            <div class="form-group"><label>Job Title</label><input class="form-input" value="Head of Purchasing"></div>
+            <div style="margin-top:4px;padding-top:16px;border-top:1px solid var(--border)">
+              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:12px">Billing Address</div>
+              <div class="form-group"><label>Address Line 1</label><input class="form-input" value="Unit 14, Trade Park Estate"></div>
+              <div class="form-row">
+                <div class="form-group"><label>City</label><input class="form-input" value="Bristol"></div>
+                <div class="form-group"><label>Postcode</label><input class="form-input" value="BS13 8AE"></div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Account details saved successfully','success')"><i data-lucide="check"></i> Save Changes</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><h3>Notification Preferences</h3></div>
+            <div class="card-body">
+              <div class="toggle-row"><div class="toggle-info"><h4>Order Updates</h4><p>Confirmations, dispatch &amp; delivery</p></div><label class="toggle"><input type="checkbox" checked onchange="showToast('Preference saved','success')"><span class="toggle-slider"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>New Product Alerts</h4><p>New arrivals and seasonal ranges</p></div><label class="toggle"><input type="checkbox" checked onchange="showToast('Preference saved','success')"><span class="toggle-slider"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Invoice Notifications</h4><p>Invoice issued and payment reminders</p></div><label class="toggle"><input type="checkbox" checked onchange="showToast('Preference saved','success')"><span class="toggle-slider"></span></label></div>
+              <div class="toggle-row"><div class="toggle-info"><h4>Promotions &amp; Offers</h4><p>Exclusive trade deals and seasonal promotions</p></div><label class="toggle"><input type="checkbox" onchange="showToast('Preference saved','success')"><span class="toggle-slider"></span></label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Authorised Buyers</h3><button class="btn btn-primary btn-sm" onclick="toggleBuyerForm()"><i data-lucide="user-plus"></i> Add Buyer</button></div>
+        <div id="buyerFormWrap" style="display:none;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg)">
+          <div class="form-row" style="margin-bottom:8px">
+            <div class="form-group" style="margin-bottom:0"><label>Full Name</label><input class="form-input" placeholder="Full name"></div>
+            <div class="form-group" style="margin-bottom:0"><label>Email</label><input class="form-input" type="email" placeholder="Email address"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0"><label>Role</label><select class="form-select"><option>Buyer</option><option>Manager</option><option>Viewer</option></select></div>
+            <div style="display:flex;align-items:flex-end;gap:8px"><button class="btn btn-primary btn-sm" onclick="showToast('Buyer added successfully','success');toggleBuyerForm()"><i data-lucide="check"></i> Add</button><button class="btn btn-secondary btn-sm" onclick="toggleBuyerForm()">Cancel</button></div>
+          </div>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last Active</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>James Harper</strong> <span class="badge badge-accent" style="margin-left:4px">You</span></td><td>james.harper@focusdemo.co.uk</td><td><span class="badge badge-info">Manager</span></td><td>Today</td><td></td></tr>
+              <tr><td><strong>Sophie Clarke</strong></td><td>s.clarke@focusdemo.co.uk</td><td><span class="badge badge-muted">Buyer</span></td><td>10 Jun 2026</td><td><button class="btn btn-danger btn-sm" onclick="showToast('Buyer removed','warn')"><i data-lucide="trash-2"></i> Remove</button></td></tr>
+              <tr><td><strong>Ben Okafor</strong></td><td>b.okafor@focusdemo.co.uk</td><td><span class="badge badge-muted">Viewer</span></td><td>5 Jun 2026</td><td><button class="btn btn-danger btn-sm" onclick="showToast('Buyer removed','warn')"><i data-lucide="trash-2"></i> Remove</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. SUPPORT -->
+    <div class="section" id="support">
+      <div class="section-head"><div><h2>Support</h2><p>Get help from your account manager or raise a support ticket.</p></div></div>
+      <div class="manager-card" style="margin-bottom:20px">
+        <div class="manager-avatar">SM</div>
+        <div>
+          <div class="manager-name">Sarah Mitchell</div>
+          <div class="manager-role">Senior Account Manager — Wholesale Division</div>
+          <div class="manager-contact">
+            <a href="#" onclick="showToast('Opening email client','info');return false"><i data-lucide="mail" style="width:14px;height:14px"></i> sarah.mitchell@focusdemo.co.uk</a>
+            <a href="#" onclick="showToast('Calling Sarah Mitchell...','info');return false"><i data-lucide="phone" style="width:14px;height:14px"></i> +44 117 900 2841</a>
+          </div>
+        </div>
+        <div style="margin-left:auto"><button class="btn btn-primary btn-sm" onclick="showToast('Opening calendar to book a call with Sarah','info')"><i data-lucide="calendar"></i> Book a Call</button></div>
+      </div>
+      <div class="grid-2" style="align-items:start;margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><h3>Raise a Support Ticket</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label>Subject</label><input class="form-input" placeholder="Brief description of your issue"></div>
+            <div class="form-row">
+              <div class="form-group"><label>Category</label><select class="form-select"><option>Order Enquiry</option><option>Invoice Query</option><option>Product Question</option><option>Delivery Issue</option><option>Account Change</option><option>Other</option></select></div>
+              <div class="form-group"><label>Priority</label><select class="form-select"><option>Low</option><option selected>Normal</option><option>High</option><option>Urgent</option></select></div>
+            </div>
+            <div class="form-group"><label>Message</label><textarea class="form-textarea" placeholder="Describe your issue in detail..."></textarea></div>
+            <button class="btn btn-primary" onclick="showToast('Ticket submitted — Ref: TKT-00391','success')"><i data-lucide="send"></i> Submit Ticket</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Open Tickets</h3></div>
+          <div class="table-wrap" style="border:none;border-radius:0">
+            <table>
+              <thead><tr><th>Ref</th><th>Subject</th><th>Priority</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>TKT-00388</strong></td><td><div class="ticket-subj">Late delivery — ORD-8812</div><div class="ticket-cat">Delivery Issue</div></td><td><span class="badge badge-warn">High</span></td><td><span class="badge badge-info">In Progress</span></td></tr>
+                <tr><td><strong>TKT-00375</strong></td><td><div class="ticket-subj">Invoice query — INV-2198</div><div class="ticket-cat">Invoice Query</div></td><td><span class="badge badge-muted">Normal</span></td><td><span class="badge badge-accent">Awaiting Info</span></td></tr>
+                <tr><td><strong>TKT-00361</strong></td><td><div class="ticket-subj">Bulk pricing query — Lever Arch Files</div><div class="ticket-cat">Product Question</div></td><td><span class="badge badge-muted">Low</span></td><td><span class="badge badge-success">Resolved</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Frequently Asked Questions</h3></div>
+        <div class="card-body" style="padding-top:4px">
+          <details class="accordion-item"><summary class="accordion-header">How do I place a bulk order? <i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--muted)"></i></summary><div class="accordion-body">Visit the Place Order section and adjust quantities on any product. Orders meeting the bulk threshold (10+ units) automatically receive a 5% discount. You can also contact Sarah Mitchell for a bespoke quote on very large orders.</div></details>
+          <details class="accordion-item"><summary class="accordion-header">When will my order be dispatched? <i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--muted)"></i></summary><div class="accordion-body">Orders placed before 14:00 on a working day are dispatched same day. Orders placed after 14:00 or on a weekend are dispatched the next working day. You will receive a tracking number via email once dispatched.</div></details>
+          <details class="accordion-item"><summary class="accordion-header">How do I raise a return or claim? <i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--muted)"></i></summary><div class="accordion-body">Navigate to Returns &amp; Claims in the sidebar. Select the relevant order, product, and reason, then submit. Damaged goods claims must be raised within 48 hours of delivery and require photographic evidence.</div></details>
+          <details class="accordion-item"><summary class="accordion-header">Can I change my payment terms? <i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--muted)"></i></summary><div class="accordion-body">Payment terms are reviewed annually as part of your account review. If you'd like to discuss changing your terms, please contact Sarah Mitchell or raise a support ticket with the category "Account Change".</div></details>
+          <details class="accordion-item" style="border-bottom:none"><summary class="accordion-header">How do I add new authorised buyers? <i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--muted)"></i></summary><div class="accordion-body">Go to Account Settings and scroll to the Authorised Buyers section. Click "Add Buyer", enter their name, email, and role, then click Add. They will receive an email invitation to set up their login.</div></details>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. ANALYTICS -->
+    <div class="section" id="analytics">
+      <div class="section-head"><div><h2>Analytics</h2><p>Spending trends and order insights for your account.</p></div><span class="badge badge-muted">Jan – Jun 2026</span></div>
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-icon teal"><i data-lucide="pound-sterling"></i></div><div class="stat-value">£38,450</div><div class="stat-label">Total Spend YTD</div><div class="stat-delta up">↑ 14.2% vs 2025</div></div>
+        <div class="stat-card"><div class="stat-icon gold"><i data-lucide="shopping-cart"></i></div><div class="stat-value">142</div><div class="stat-label">Orders Placed YTD</div><div class="stat-delta up">↑ 22 vs same period 2025</div></div>
+        <div class="stat-card"><div class="stat-icon blue"><i data-lucide="package"></i></div><div class="stat-value">3,841</div><div class="stat-label">Total Units Ordered</div><div class="stat-delta up">↑ 18.4% vs 2025</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><h3>Monthly Spend (£)</h3></div>
+          <div class="card-body chart-wrap" style="padding-top:10px">
+            <svg class="chart-svg" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg">
+              <line x1="0" y1="165" x2="560" y2="165" stroke="#e4e9f0" stroke-width="1"/>
+              <line x1="0" y1="132" x2="560" y2="132" stroke="#e4e9f0" stroke-width="1"/>
+              <line x1="0" y1="99"  x2="560" y2="99"  stroke="#e4e9f0" stroke-width="1"/>
+              <line x1="0" y1="66"  x2="560" y2="66"  stroke="#e4e9f0" stroke-width="1"/>
+              <line x1="0" y1="33"  x2="560" y2="33"  stroke="#e4e9f0" stroke-width="1"/>
+              <text x="0" y="169" font-size="10" fill="#6b7a8d">£0</text>
+              <text x="0" y="136" font-size="10" fill="#6b7a8d">£1k</text>
+              <text x="0" y="103" font-size="10" fill="#6b7a8d">£2k</text>
+              <text x="0" y="70"  font-size="10" fill="#6b7a8d">£3k</text>
+              <text x="0" y="37"  font-size="10" fill="#6b7a8d">£4k</text>
+              <rect x="45"  y="69" width="50" height="96"  rx="5" fill="#19c5d5" opacity=".85"/>
+              <rect x="125" y="81" width="50" height="84"  rx="5" fill="#19c5d5" opacity=".85"/>
+              <rect x="205" y="42" width="50" height="123" rx="5" fill="#19c5d5" opacity=".85"/>
+              <rect x="285" y="57" width="50" height="108" rx="5" fill="#19c5d5" opacity=".85"/>
+              <rect x="365" y="9"  width="50" height="156" rx="5" fill="#12a0b0"/>
+              <rect x="445" y="37" width="50" height="128" rx="5" fill="#19c5d5" opacity=".85"/>
+              <text x="70"  y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Jan</text>
+              <text x="150" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Feb</text>
+              <text x="230" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Mar</text>
+              <text x="310" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Apr</text>
+              <text x="390" y="185" font-size="11" fill="#12a0b0" text-anchor="middle" font-weight="700">May</text>
+              <text x="470" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Jun</text>
+              <text x="70"  y="63" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">£3.2k</text>
+              <text x="150" y="75" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">£2.8k</text>
+              <text x="230" y="36" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">£4.1k</text>
+              <text x="310" y="51" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">£3.6k</text>
+              <text x="390" y="3"  font-size="10" fill="#12a0b0" text-anchor="middle" font-weight="800">£5.2k ★</text>
+              <text x="470" y="31" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">£4.3k</text>
+            </svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Orders by Month</h3></div>
+          <div class="card-body chart-wrap" style="padding-top:10px">
+            <svg class="chart-svg" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg">
+              <line x1="0" y1="165" x2="560" y2="165" stroke="#e4e9f0" stroke-width="1"/>
+              <line x1="0" y1="110" x2="560" y2="110" stroke="#e4e9f0" stroke-width="1"/>
+              <line x1="0" y1="55"  x2="560" y2="55"  stroke="#e4e9f0" stroke-width="1"/>
+              <text x="0" y="169" font-size="10" fill="#6b7a8d">0</text>
+              <text x="0" y="114" font-size="10" fill="#6b7a8d">15</text>
+              <text x="0" y="59"  font-size="10" fill="#6b7a8d">30</text>
+              <rect x="45"  y="66" width="50" height="99"  rx="5" fill="#3b82f6" opacity=".75"/>
+              <rect x="125" y="88" width="50" height="77"  rx="5" fill="#3b82f6" opacity=".75"/>
+              <rect x="205" y="44" width="50" height="121" rx="5" fill="#3b82f6" opacity=".75"/>
+              <rect x="285" y="61" width="50" height="104" rx="5" fill="#3b82f6" opacity=".75"/>
+              <rect x="365" y="11" width="50" height="154" rx="5" fill="#1d4ed8"/>
+              <rect x="445" y="99" width="50" height="66"  rx="5" fill="#3b82f6" opacity=".75"/>
+              <text x="70"  y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Jan</text>
+              <text x="150" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Feb</text>
+              <text x="230" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Mar</text>
+              <text x="310" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Apr</text>
+              <text x="390" y="185" font-size="11" fill="#1d4ed8" text-anchor="middle" font-weight="700">May</text>
+              <text x="470" y="185" font-size="11" fill="#6b7a8d" text-anchor="middle">Jun</text>
+              <text x="70"  y="60" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">18</text>
+              <text x="150" y="82" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">14</text>
+              <text x="230" y="38" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">22</text>
+              <text x="310" y="55" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">19</text>
+              <text x="390" y="5"  font-size="10" fill="#1d4ed8" text-anchor="middle" font-weight="800">28 ★</text>
+              <text x="470" y="93" font-size="10" fill="#1a2332" text-anchor="middle" font-weight="700">12</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Top 5 Products by Units Ordered</h3></div>
+        <div class="card-body bar-chart-h">
+          <div class="bar-row"><div class="bar-label">Premium A4 Copy Paper</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">480 units</div></div>
+          <div class="bar-row"><div class="bar-label">Anti-Bacterial Surface Wipes</div><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><div class="bar-val">312 units</div></div>
+          <div class="bar-row"><div class="bar-label">USB-C Hub 7-in-1</div><div class="bar-track"><div class="bar-fill" style="width:47.5%"></div></div><div class="bar-val">228 units</div></div>
+          <div class="bar-row"><div class="bar-label">Executive Ballpoint Pens</div><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><div class="bar-val">192 units</div></div>
+          <div class="bar-row"><div class="bar-label">Bubble Wrap Roll (50m)</div><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div><div class="bar-val">168 units</div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<!-- BASKET PANEL -->
+<div class="basket-panel" id="basketPanel">
+  <div class="basket-head"><h3>Your Basket</h3><button onclick="toggleBasket()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;width:30px;height:30px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button></div>
+  <div class="basket-items" id="basketItems">
+    <div class="basket-empty"><i data-lucide="shopping-cart" style="width:40px;height:40px"></i><p>Your basket is empty</p></div>
+  </div>
+  <div class="basket-foot">
+    <div class="basket-total"><span>Total (excl. VAT)</span><span id="basketTotal">£0.00</span></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitOrder()"><i data-lucide="check-circle"></i> Submit Order</button>
+    <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:6px" onclick="clearBasket()">Clear Basket</button>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><h3 id="modalOrderTitle">Order Details</h3><div id="modalOrderMeta" style="font-size:12px;color:var(--muted);margin-top:2px"></div></div>
+      <button class="modal-close" onclick="closeModal()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="modalOrderBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ── DATA ────────────────────────────────────────
+const PRODUCTS = [
+  {id:1,name:'Premium A4 Copy Paper',sku:'PAP-0041',trade:7.99,rrp:12.99,moq:5,stock:'In Stock',color:'#dbeafe',emoji:'📄'},
+  {id:2,name:'Executive Ballpoint Pens (Box of 50)',sku:'PEN-0087',trade:14.99,rrp:24.99,moq:2,stock:'In Stock',color:'#ede9fe',emoji:'✒️'},
+  {id:3,name:'Lever Arch Files (Pack of 10)',sku:'FIL-0112',trade:21.99,rrp:34.99,moq:2,stock:'In Stock',color:'#fef3c7',emoji:'🗂️'},
+  {id:4,name:'Anti-Bacterial Surface Wipes ×200',sku:'CLN-0203',trade:5.49,rrp:9.99,moq:10,stock:'In Stock',color:'#ccfbf1',emoji:'🧹'},
+  {id:5,name:'USB-C Hub 7-in-1',sku:'TEC-0334',trade:29.99,rrp:49.99,moq:1,stock:'In Stock',color:'#f1f5f9',emoji:'🔌'},
+  {id:6,name:'Ergonomic Desk Mat (90×45cm)',sku:'DSK-0034',trade:17.99,rrp:29.99,moq:1,stock:'Low Stock',color:'#fff7ed',emoji:'🖥️'},
+  {id:7,name:'Whiteboard Markers — Assorted 48pk',sku:'MRK-0078',trade:22.99,rrp:39.99,moq:2,stock:'In Stock',color:'#fdf4ff',emoji:'🖊️'},
+  {id:8,name:'Bubble Wrap Roll (50m)',sku:'PKG-0019',trade:10.99,rrp:19.99,moq:5,stock:'In Stock',color:'#f0fdf4',emoji:'📦'},
+];
+
+const ORDERS = [
+  {id:'ORD-8847',date:'10 Jun 2026',status:'Processing',tracking:null,items:[
+    {name:'Premium A4 Copy Paper',sku:'PAP-0041',qty:20,price:7.99},
+    {name:'USB-C Hub 7-in-1',sku:'TEC-0334',qty:5,price:29.99},
+    {name:'Ergonomic Desk Mat (90×45cm)',sku:'DSK-0034',qty:3,price:17.99},
+    {name:'Lever Arch Files (Pack of 10)',sku:'FIL-0112',qty:4,price:21.99}
+  ]},
+  {id:'ORD-8835',date:'05 Jun 2026',status:'Processing',tracking:null,items:[
+    {name:'Anti-Bacterial Surface Wipes ×200',sku:'CLN-0203',qty:20,price:5.49},
+    {name:'Executive Ballpoint Pens (Box of 50)',sku:'PEN-0087',qty:4,price:14.99},
+    {name:'Premium A4 Copy Paper',sku:'PAP-0041',qty:10,price:7.99},
+    {name:'Whiteboard Markers — Assorted 48pk',sku:'MRK-0078',qty:4,price:22.99}
+  ]},
+  {id:'ORD-8812',date:'28 May 2026',status:'Dispatched',tracking:'TRK924015',items:[
+    {name:'Premium A4 Copy Paper',sku:'PAP-0041',qty:25,price:7.99},
+    {name:'Lever Arch Files (Pack of 10)',sku:'FIL-0112',qty:6,price:21.99},
+    {name:'USB-C Hub 7-in-1',sku:'TEC-0334',qty:4,price:29.99},
+    {name:'Bubble Wrap Roll (50m)',sku:'PKG-0019',qty:10,price:10.99}
+  ]},
+  {id:'ORD-8821',date:'15 May 2026',status:'Delivered',tracking:'TRK923847',items:[
+    {name:'Executive Ballpoint Pens (Box of 50)',sku:'PEN-0087',qty:6,price:14.99},
+    {name:'Premium A4 Copy Paper',sku:'PAP-0041',qty:15,price:7.99},
+    {name:'Ergonomic Desk Mat (90×45cm)',sku:'DSK-0034',qty:5,price:17.99},
+    {name:'USB-C Hub 7-in-1',sku:'TEC-0334',qty:3,price:29.99}
+  ]},
+  {id:'ORD-8791',date:'20 May 2026',status:'Delivered',tracking:'TRK923699',items:[
+    {name:'Anti-Bacterial Surface Wipes ×200',sku:'CLN-0203',qty:30,price:5.49},
+    {name:'Whiteboard Markers — Assorted 48pk',sku:'MRK-0078',qty:3,price:22.99},
+    {name:'Executive Ballpoint Pens (Box of 50)',sku:'PEN-0087',qty:4,price:14.99}
+  ]},
+  {id:'ORD-8756',date:'02 May 2026',status:'Delivered',tracking:'TRK923401',items:[
+    {name:'Bubble Wrap Roll (50m)',sku:'PKG-0019',qty:15,price:10.99},
+    {name:'Lever Arch Files (Pack of 10)',sku:'FIL-0112',qty:3,price:21.99},
+    {name:'Anti-Bacterial Surface Wipes ×200',sku:'CLN-0203',qty:10,price:5.49}
+  ]},
+  {id:'ORD-8699',date:'18 Apr 2026',status:'Delivered',tracking:'TRK922885',items:[
+    {name:'Premium A4 Copy Paper',sku:'PAP-0041',qty:30,price:7.99},
+    {name:'USB-C Hub 7-in-1',sku:'TEC-0334',qty:6,price:29.99},
+    {name:'Whiteboard Markers — Assorted 48pk',sku:'MRK-0078',qty:5,price:22.99},
+    {name:'Ergonomic Desk Mat (90×45cm)',sku:'DSK-0034',qty:4,price:17.99},
+    {name:'Lever Arch Files (Pack of 10)',sku:'FIL-0112',qty:4,price:21.99}
+  ]},
+  {id:'ORD-8650',date:'04 Apr 2026',status:'Delivered',tracking:'TRK922301',items:[
+    {name:'Premium A4 Copy Paper',sku:'PAP-0041',qty:20,price:7.99},
+    {name:'Executive Ballpoint Pens (Box of 50)',sku:'PEN-0087',qty:6,price:14.99},
+    {name:'Anti-Bacterial Surface Wipes ×200',sku:'CLN-0203',qty:20,price:5.49},
+    {name:'Bubble Wrap Roll (50m)',sku:'PKG-0019',qty:5,price:10.99}
+  ]},
+  {id:'ORD-8589',date:'22 Mar 2026',status:'Delivered',tracking:'TRK921744',items:[
+    {name:'Premium A4 Copy Paper',sku:'PAP-0041',qty:50,price:7.99},
+    {name:'USB-C Hub 7-in-1',sku:'TEC-0334',qty:8,price:29.99},
+    {name:'Whiteboard Markers — Assorted 48pk',sku:'MRK-0078',qty:8,price:22.99},
+    {name:'Lever Arch Files (Pack of 10)',sku:'FIL-0112',qty:8,price:21.99},
+    {name:'Ergonomic Desk Mat (90×45cm)',sku:'DSK-0034',qty:6,price:17.99}
+  ]},
+  {id:'ORD-8534',date:'08 Mar 2026',status:'Delivered',tracking:'TRK921203',items:[
+    {name:'Executive Ballpoint Pens (Box of 50)',sku:'PEN-0087',qty:8,price:14.99},
+    {name:'Anti-Bacterial Surface Wipes ×200',sku:'CLN-0203',qty:30,price:5.49}
+  ]},
+];
+
+const INVOICES = [
+  {id:'INV-2304',date:'10 Jun 2026',due:'10 Jul 2026',amount:448.00,status:'Unpaid'},
+  {id:'INV-2289',date:'28 May 2026',due:'27 Jun 2026',amount:524.50,status:'Unpaid'},
+  {id:'INV-2241',date:'15 May 2026',due:'14 Jun 2026',amount:384.00,status:'Unpaid'},
+  {id:'INV-2198',date:'02 May 2026',due:'01 Jun 2026',amount:219.60,status:'Overdue'},
+  {id:'INV-2154',date:'18 Apr 2026',due:'18 May 2026',amount:508.00,status:'Paid'},
+  {id:'INV-2112',date:'04 Apr 2026',due:'04 May 2026',amount:259.20,status:'Paid'},
+  {id:'INV-2067',date:'22 Mar 2026',due:'21 Apr 2026',amount:738.00,status:'Paid'},
+];
+
+const DOCS = [
+  {name:'Product Catalogue 2026',type:'PDF',size:'8.4 MB',icon:'📚',bg:'#eff6ff',badge:'New Arrivals'},
+  {name:'Brand Assets Pack',type:'ZIP',size:'124 MB',icon:'🎨',bg:'#fdf4ff',badge:null},
+  {name:'Wholesale T&Cs',type:'PDF',size:'420 KB',icon:'📋',bg:'#f0fdf4',badge:null},
+  {name:'Gold Tier Price List',type:'PDF',size:'1.2 MB',icon:'🏷️',bg:'#fffbeb',badge:null},
+  {name:'Delivery & Returns Policy',type:'PDF',size:'290 KB',icon:'🚚',bg:'#eff6ff',badge:null},
+  {name:'Public Liability Insurance',type:'PDF',size:'380 KB',icon:'🛡️',bg:'#f0fdf4',badge:null},
+];
+
+// ── STATE ───────────────────────────────────────
+let basket = {};
+let qty = {};
+
+// ── NAV ─────────────────────────────────────────
+const pageTitles = {
+  'overview':'Account Overview','place-order':'Place Order','orders':'Order Management',
+  'invoices':'Invoices & Payments','pricing':'Pricing & Terms','delivery':'Delivery & Logistics',
+  'returns':'Returns & Claims','documents':'Documents','analytics':'Analytics',
+  'settings':'Account Settings','support':'Support'
+};
+
+function nav(id, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+  document.getElementById('pageTitle').textContent = pageTitles[id]||id;
+  if(window.innerWidth<900) document.getElementById('sidebar').classList.remove('mobile-open');
+  lucide.createIcons();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+}
+
+// ── PRODUCTS ─────────────────────────────────────
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = PRODUCTS.map(p=>{
+    const disc = Math.round((1-p.trade/p.rrp)*100);
+    const low = p.stock==='Low Stock', out = p.stock==='Out of Stock';
+    qty[p.id] = p.moq;
+    return `<div class="product-card">
+      <div class="product-img" style="background:${p.color}">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-sku">${p.sku} <span class="badge ${out?'badge-danger':low?'badge-warn':'badge-success'}">${p.stock}</span></div>
+        <div class="product-prices"><span class="price-trade">£${p.trade.toFixed(2)}</span><span class="price-rrp">£${p.rrp.toFixed(2)}</span><span class="badge badge-accent">−${disc}%</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">MOQ: ${p.moq} &nbsp;·&nbsp; <span style="color:var(--accent);font-weight:600">10+ units: extra 5% off</span></div>
+        <div class="product-footer">
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+            <input class="qty-val" type="number" id="qty-${p.id}" value="${p.moq}" min="${p.moq}" onchange="qty[${p.id}]=parseInt(this.value)||${p.moq}">
+            <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+          </div>
+          <button class="btn btn-primary btn-sm" ${out?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="${out?'':('addToBasket('+p.id+')')}">
+            <i data-lucide="plus" style="width:13px;height:13px"></i> ${out?'Out of Stock':'Add'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function changeQty(id,delta) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  const el = document.getElementById('qty-'+id);
+  let v = (parseInt(el.value)||p.moq)+delta;
+  if(v<p.moq) v=p.moq;
+  el.value = v; qty[id]=v;
+}
+
+function addToBasket(id) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  const q = qty[id]||p.moq;
+  basket[id]=(basket[id]||0)+q;
+  updateBasketUI();
+  showToast(`${p.name} × ${q} added to basket`,'success');
+}
+
+function updateBasketUI() {
+  const total = Object.entries(basket).reduce((s,[id,q])=>{
+    const p=PRODUCTS.find(x=>x.id==id); return s+(p?p.trade*q:0);
+  },0);
+  const count = Object.values(basket).reduce((s,q)=>s+q,0);
+  document.getElementById('basketCount').textContent=count;
+  document.getElementById('basketCountBtn').textContent=count;
+  document.getElementById('basketCount').style.display=count>0?'flex':'none';
+  document.getElementById('basketTotal').textContent='£'+total.toFixed(2);
+  const itemsEl=document.getElementById('basketItems');
+  if(count===0){
+    itemsEl.innerHTML='<div class="basket-empty"><i data-lucide="shopping-cart" style="width:40px;height:40px"></i><p>Your basket is empty</p></div>';
+    lucide.createIcons(); return;
+  }
+  itemsEl.innerHTML=Object.entries(basket).filter(([,q])=>q>0).map(([id,q])=>{
+    const p=PRODUCTS.find(x=>x.id==id); if(!p) return '';
+    return `<div class="basket-item"><span style="font-size:1.6rem">${p.emoji}</span><div class="basket-item-info"><div class="basket-item-name">${p.name}</div><div class="basket-item-sub">£${p.trade.toFixed(2)} × ${q}</div></div><div class="basket-item-price">£${(p.trade*q).toFixed(2)}</div><button onclick="removeFromBasket(${id})" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;font-size:14px;margin-left:4px">✕</button></div>`;
+  }).join('');
+}
+
+function removeFromBasket(id){delete basket[id];updateBasketUI();}
+function clearBasket(){basket={};updateBasketUI();showToast('Basket cleared','warn');}
+function toggleBasket(){document.getElementById('basketPanel').classList.toggle('open');}
+function submitOrder(){
+  if(!Object.keys(basket).length){showToast('Your basket is empty','danger');return;}
+  basket={};updateBasketUI();toggleBasket();showToast('Order ORD-8848 submitted successfully!','success');
+}
+
+// ── ORDERS ───────────────────────────────────────
+function renderOrders() {
+  const tbody=document.querySelector('#ordersTable tbody');
+  tbody.innerHTML=ORDERS.map(o=>{
+    const total=o.items.reduce((s,i)=>s+i.qty*i.price,0);
+    const units=o.items.reduce((s,i)=>s+i.qty,0);
+    const sc={Processing:'badge-info',Dispatched:'badge-warn',Delivered:'badge-success'}[o.status]||'badge-muted';
+    return `<tr>
+      <td><strong>${o.id}</strong></td><td>${o.date}</td><td>${units} units</td>
+      <td style="font-weight:700">£${total.toFixed(2)}</td>
+      <td><span class="badge ${sc}">${o.status}</span></td>
+      <td>${o.tracking?`<span style="font-family:monospace;font-size:12px">${o.tracking}</span>`:'<span style="color:var(--muted-2)">—</span>'}</td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-sm" onclick="openOrderModal('${o.id}')"><i data-lucide="eye" style="width:13px;height:13px"></i> View</button>
+        <button class="btn btn-ghost btn-sm" onclick="reorder('${o.id}')"><i data-lucide="rotate-ccw" style="width:13px;height:13px"></i> Reorder</button>
+      </td>
+    </tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function openOrderModal(id) {
+  const o=ORDERS.find(x=>x.id===id); if(!o) return;
+  const total=o.items.reduce((s,i)=>s+i.qty*i.price,0);
+  const vat=total*0.2;
+  const sc={Processing:'badge-info',Dispatched:'badge-warn',Delivered:'badge-success'}[o.status]||'badge-muted';
+  document.getElementById('modalOrderTitle').textContent=o.id;
+  document.getElementById('modalOrderMeta').innerHTML=`${o.date} &nbsp;·&nbsp; <span class="badge ${sc}">${o.status}</span>${o.tracking?` &nbsp;·&nbsp; Tracking: <strong>${o.tracking}</strong>`:''}`;
+  document.getElementById('modalOrderBody').innerHTML=`
+    <div style="margin-bottom:16px;padding:12px 14px;background:var(--bg);border-radius:8px;font-size:13px"><strong>Delivery Address:</strong> Unit 14, Trade Park Estate, Bridgwater Road, Bristol, BS13 8AE</div>
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table><thead><tr><th>Product</th><th>SKU</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+      <tbody>${o.items.map(i=>`<tr><td>${i.name}</td><td style="font-family:monospace;font-size:12px">${i.sku}</td><td>${i.qty}</td><td>£${i.price.toFixed(2)}</td><td style="font-weight:700">£${(i.qty*i.price).toFixed(2)}</td></tr>`).join('')}</tbody></table>
+    </div>
+    <div style="text-align:right;font-size:13px">
+      <div style="display:flex;justify-content:flex-end;gap:40px;margin-bottom:4px"><span style="color:var(--muted)">Subtotal</span><span style="font-weight:600">£${total.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:40px;margin-bottom:4px"><span style="color:var(--muted)">VAT (20%)</span><span style="font-weight:600">£${vat.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:40px;padding-top:8px;border-top:2px solid var(--border);margin-top:8px"><span style="font-weight:800;font-size:15px">Total</span><span style="font-weight:800;font-size:15px;color:var(--accent)">£${(total+vat).toFixed(2)}</span></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="showToast('Invoice downloaded','success')"><i data-lucide="download"></i> Download Invoice</button>
+      <button class="btn btn-primary" onclick="reorder('${o.id}');closeModal()"><i data-lucide="rotate-ccw"></i> Reorder</button>
+    </div>`;
+  document.getElementById('orderModal').classList.add('open');
+  lucide.createIcons();
+}
+
+function closeModal(){document.getElementById('orderModal').classList.remove('open');}
+
+function reorder(id) {
+  const o=ORDERS.find(x=>x.id===id); if(!o) return;
+  o.items.forEach(item=>{
+    const p=PRODUCTS.find(x=>x.sku===item.sku);
+    if(p&&p.stock!=='Out of Stock') basket[p.id]=(basket[p.id]||0)+item.qty;
+  });
+  updateBasketUI();
+  nav('place-order',null);
+  showToast(`Items from ${id} added to basket`,'success');
+}
+
+// ── INVOICES ─────────────────────────────────────
+function renderInvoices() {
+  const tbody=document.querySelector('#invoicesTable tbody');
+  tbody.innerHTML=INVOICES.map(inv=>{
+    const sc={Paid:'badge-success',Unpaid:'badge-warn',Overdue:'badge-danger'}[inv.status];
+    return `<tr class="${inv.status==='Overdue'?'tr-danger':''}">
+      <td><strong>${inv.id}</strong></td><td>${inv.date}</td><td>${inv.due}</td>
+      <td style="font-weight:700">£${inv.amount.toFixed(2)}</td>
+      <td><span class="badge ${sc}">${inv.status}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="showToast('${inv.id} downloaded','success')"><i data-lucide="download" style="width:13px;height:13px"></i> PDF</button>
+        ${inv.status!=='Paid'?`<button class="btn btn-primary btn-sm" onclick="payInvoice('${inv.id}')"><i data-lucide="credit-card" style="width:13px;height:13px"></i> Pay Now</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function payInvoice(id){
+  const inv=INVOICES.find(x=>x.id===id); if(inv) inv.status='Paid';
+  showToast(`${id} paid successfully — thank you!`,'success');
+  renderInvoices();
+}
+
+// ── PRICE TABLE ──────────────────────────────────
+function renderPriceTable() {
+  document.getElementById('priceTable').innerHTML=PRODUCTS.map(p=>{
+    const disc=Math.round((1-p.trade/p.rrp)*100);
+    return `<tr><td style="font-weight:600">${p.name}</td><td style="font-family:monospace;font-size:12px">${p.sku}</td><td style="color:var(--muted);text-decoration:line-through">£${p.rrp.toFixed(2)}</td><td style="font-weight:800;color:var(--accent)">£${p.trade.toFixed(2)}</td><td><span class="badge badge-success">−${disc}%</span></td></tr>`;
+  }).join('');
+}
+
+// ── DOCUMENTS ────────────────────────────────────
+function renderDocs() {
+  document.getElementById('docGrid').innerHTML=DOCS.map(d=>`
+    <div class="doc-card">
+      <div class="doc-icon" style="background:${d.bg}">${d.icon}</div>
+      ${d.badge?`<span class="badge badge-accent" style="margin-bottom:8px">${d.badge}</span>`:''}
+      <div class="doc-name">${d.name}</div>
+      <div class="doc-meta"><span class="badge badge-muted">${d.type}</span> &nbsp;${d.size}</div>
+      <button class="btn btn-secondary btn-sm" style="width:100%;justify-content:center" onclick="showToast('${d.name} downloading...','success')"><i data-lucide="download" style="width:13px;height:13px"></i> Download</button>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+// ── HELPERS ──────────────────────────────────────
+function toggleNewAddress(){const f=document.getElementById('newAddressForm');f.style.display=f.style.display==='none'?'block':'none';}
+function toggleBuyerForm(){const f=document.getElementById('buyerFormWrap');f.style.display=f.style.display==='none'?'block':'none';}
+
+// ── TOAST ────────────────────────────────────────
+function showToast(msg,type='success'){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className='toast t-'+type; t.textContent=msg;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.classList.add('fade-out');setTimeout(()=>t.remove(),350);},3000);
+}
+
+document.getElementById('orderModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ── INIT ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  renderProducts(); renderOrders(); renderInvoices(); renderPriceTable(); renderDocs();
+  lucide.createIcons();
+});
+</script>
+</body>
+</html>

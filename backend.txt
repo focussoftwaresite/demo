@@ -1,0 +1,88 @@
+Build a wholesale client dashboard demo as a single self-contained HTML file with no external dependencies except a CDN-hosted icon library (use Lucide or Font Awesome via CDN). This is a showcase/demo for a prospective client so it needs to look polished and professional.
+
+The dashboard should use realistic dummy data throughout — company name "Mellona Ltd", account manager "Sarah Mitchell", account number "WHL-00482".
+
+Include ALL of the following sections, navigable via a sidebar:
+
+---
+
+1. ACCOUNT OVERVIEW
+- Account name, tier badge (Gold), account manager name + contact
+- Credit limit (£15,000) and available credit with a visual progress bar
+- Outstanding balance + next payment due date
+- Account status (Active)
+- Quick stat cards: Total Orders (142), Total Spend MTD (£4,280), Total Spend YTD (£38,450), Avg Order Value (£271)
+
+2. PLACE ORDER
+- Product catalogue grid with 6–8 dummy products (name, SKU, image placeholder with product colour, wholesale price, RRP, MOQ, stock status)
+- Quantity input per product
+- Bulk pricing tier badges (e.g. "10+ get 5% off")
+- Add to basket button per product
+- Mini basket summary in sidebar or top bar showing item count and total
+
+3. ORDER MANAGEMENT
+- Table of 8–10 past orders with: order number, date, items, total, status badge (Processing / Dispatched / Delivered), tracking number, action buttons (View, Reorder)
+- Clicking View opens a modal with full order line items
+- Reorder button pre-fills the basket
+
+4. INVOICES & PAYMENTS
+- Table of invoices: invoice number, date, due date, amount, status (Paid / Unpaid / Overdue)
+- Overdue rows highlighted in red
+- Download PDF button per invoice (just a UI button, no real file)
+- Pay Now button on unpaid invoices
+- Summary bar at top: Total Outstanding, Overdue, Next Due
+
+5. PRICING & TERMS
+- Their price list as a styled table: product, RRP, their net price, discount %
+- Payment terms card (Net 30)
+- Active promotions section (2–3 dummy promotions with expiry dates)
+- Minimum order value notice
+
+6. DELIVERY & LOGISTICS
+- Saved addresses (2–3 locations) as cards with Edit button
+- Add New Address form (inline, toggleable)
+- Preferred delivery window selector
+- Next scheduled delivery date with a countdown or date display
+
+7. RETURNS & CLAIMS
+- Raise a return form: order selector, product selector, quantity, reason dropdown, notes
+- Returns history table: return ID, original order, date, status (Pending / Approved / Rejected), amount credited
+- Damaged goods claim section with a "Upload Photo" button (UI only)
+
+8. DOCUMENTS & DOWNLOADS
+- Card grid of downloadable documents: Product Catalogue, Brand Assets, Wholesale T&Cs, Price List, Food Safety Certificate, Insurance Certificate
+- Each card has a file type badge (PDF, ZIP), a file size, and a Download button
+- New Arrivals badge on catalogue
+
+9. ACCOUNT SETTINGS
+- Editable form for contact details and billing address
+- Authorised buyers table with name, email, role, and Remove button
+- Add new buyer inline form
+- Notification preferences as toggles (order updates, new products, invoices, promotions)
+
+10. SUPPORT
+- Account manager card with name, photo placeholder, email and phone
+- Raise a ticket form: subject, category dropdown, priority, message textarea, submit button
+- Open tickets table with status badges
+- FAQ accordion with 5 dummy questions
+
+11. ANALYTICS (nice-to-have section)
+- Spend over time — a simple bar or line chart (CSS/SVG based, no chart library needed)
+- Top 5 products ordered — a simple bar chart
+- Orders by month
+
+---
+
+DESIGN REQUIREMENTS:
+- Clean, modern B2B SaaS aesthetic
+- Sidebar navigation with icons, collapsible on mobile
+- Colour scheme: dark navy sidebar (#1e2d40), white main area, accent colour teal/green (#2a9d8f)
+- Fully responsive (works on mobile)
+- Active nav state clearly shown
+- Smooth section transitions (fade or slide)
+- All interactive elements work: forms, modals, toggles, tabs
+- No broken states — every button should do something (show a success toast, open a modal, toggle a state)
+- Toast notification system for actions (e.g. "Order added to basket", "Settings saved")
+- All dummy data should feel realistic and consistent (dates, prices, product names should all make sense together)
+
+Output as a single HTML file. Use vanilla JS only — no frameworks.
